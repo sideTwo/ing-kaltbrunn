@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ing-kaltbrunn.de/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/leistungen/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/leistungen/unfallgutachten/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/leistungen/wertgutachten/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/leistungen/gegengutachten/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/leistungen/nutzfahrzeuge-fuhrpark/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/leistungen/wohnmobil-wohnwagen/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/leistungen/technische-analyse/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/ablauf-und-kosten/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/nach-dem-unfall/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/fragen/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/referenzen/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/ueber-mich/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ing-kaltbrunn.de/kontakt/</loc><lastmod>2026-12-15</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://ing-kaltbrunn.de/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/leistungen/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/leistungen/unfallgutachten/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/leistungen/wertgutachten/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/leistungen/gegengutachten/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/leistungen/nutzfahrzeuge-fuhrpark/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/leistungen/wohnmobil-wohnwagen/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/leistungen/technische-analyse/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/ablauf-und-kosten/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/nach-dem-unfall/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/fragen/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/referenzen/</loc><lastmod>2026-12-23</lastmod><image:image><image:loc>https://ing-kaltbrunn.de/bilder/mercedes-e-klasse-front-massstab-1340.webp</image:loc></image:image><image:image><image:loc>https://ing-kaltbrunn.de/bilder/bmw-x1-streifschaden-1600.webp</image:loc></image:image><image:image><image:loc>https://ing-kaltbrunn.de/bilder/toyota-corolla-heck-links-1600.webp</image:loc></image:image><image:image><image:loc>https://ing-kaltbrunn.de/bilder/bmw-dellensegel-lack-1600.webp</image:loc></image:image><image:image><image:loc>https://ing-kaltbrunn.de/bilder/toyota-corolla-stossfaenger-1600.webp</image:loc></image:image><image:image><image:loc>https://ing-kaltbrunn.de/bilder/audi-a5-front-massstab-1600.webp</image:loc></image:image><image:image><image:loc>https://ing-kaltbrunn.de/bilder/audi-a6-heck-rechts-1600.webp</image:loc></image:image></url>
+  <url><loc>https://ing-kaltbrunn.de/ueber-mich/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ing-kaltbrunn.de/kontakt/</loc><lastmod>2026-12-23</lastmod></url>
 </urlset>

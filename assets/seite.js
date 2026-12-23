@@ -1,5 +1,5 @@
-// Ingenieurbüro Kaltbrunn – Konzept B „Streiflicht“: Menü, Streifenmuster im Kopf, Prüflampe auf den Fotos,
-// Großansicht, Formular. Keine Scroll-Effekte: Bewegung nur über Zeit, Maus, Tippen und Klick.
+// Ingenieurbüro Kaltbrunn – Konzept C „Prüfstand“: Menü, Fallwechsel mit Messpunkten und Fadenkreuz, Kosten-Ring,
+// Feld „Was ist passiert?“, Großansicht, Formular. Keine Scroll-Effekte: Bewegung nur über Zeit, Maus, Tippen und Klick.
 (() => {
   const maus = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,152 +17,186 @@
 
   document.querySelectorAll("[data-jahr]").forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-  /* ---------- Streiflicht im Kopf ----------
-     Helle Streifen wie das Spiegelbild einer Lichtleiste im Lack. Um die „Lampe“ (Mauszeiger, sonst ein langsam
-     wandernder Punkt) verdrehen sich die Streifen zu einem Wirbel – so verrät sich eine Delle. */
-  const hero = document.querySelector(".hero");
-  const leinwand = hero && hero.querySelector(".hero__streifen");
-  const ctx = leinwand && leinwand.getContext ? leinwand.getContext("2d") : null;
-  if (ctx) {
-    let b = 0, h = 0, sichtbar = true, laeuft = false, fein = null, grob = null;
-    const lampe = { x: 0, y: 0, zx: 0, zy: 0, st: 0, zst: .8, aktiv: false };
+  /* ---------- Großansicht ---------- */
+  const ansicht = document.querySelector(".bildansicht");
+  const zeigeGross = (el) => {
+    const gross = el.dataset.gross;
+    if (!ansicht || typeof ansicht.showModal !== "function") { location.href = gross; return; }
+    const img = ansicht.querySelector("img");
+    img.src = gross;
+    img.alt = el.querySelector("img")?.alt || "";
+    ansicht.querySelector("p").textContent = el.dataset.text || "";
+    ansicht.showModal();
+  };
 
-    const masse = () => {
-      const r = leinwand.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      b = r.width; h = r.height;
-      leinwand.width = Math.round(b * dpr);
-      leinwand.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const schmal = b < 1000;
-      fein = ctx.createLinearGradient(0, 0, b, 0);
-      fein.addColorStop(0, `rgba(233,236,239,${schmal ? .1 : .04})`);
-      fein.addColorStop(schmal ? .5 : .45, `rgba(233,236,239,${schmal ? .16 : .1})`);
-      fein.addColorStop(1, "rgba(233,236,239,.5)");
-      grob = ctx.createLinearGradient(0, 0, b, 0);
-      grob.addColorStop(0, "rgba(233,236,239,0)");
-      grob.addColorStop(.5, "rgba(233,236,239,.03)");
-      grob.addColorStop(1, "rgba(233,236,239,.09)");
-      if (!lampe.x) { lampe.x = lampe.zx = b * .72; lampe.y = lampe.zy = h * .45; }
+  /* ---------- Fadenkreuz: folgt der Maus, der nächste Messpunkt leuchtet auf ----------
+     nah(n) meldet den Punkt unter dem Kreuz (oder -1), damit die Akte daneben mitläuft. */
+  const fadenkreuz = (feld, ebene, nah) => {
+    if (!maus) return;
+    const punkte = [...feld.querySelectorAll(".befunde i")];
+    let letzter = -1;
+    const setze = (n) => { if (n !== letzter) { letzter = n; nah(n, punkte); } };
+    feld.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      feld.classList.add("misst");
+      const r = ebene.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      feld.style.setProperty("--x", `${x}px`);
+      feld.style.setProperty("--y", `${y}px`);
+      let bester = -1, weite = Math.max(70, r.width * .13);
+      punkte.forEach((p, i) => {
+        const d = Math.hypot(parseFloat(p.style.getPropertyValue("--px")) / 100 * r.width - x, parseFloat(p.style.getPropertyValue("--py")) / 100 * r.height - y);
+        if (d < weite) { weite = d; bester = i; }
+      });
+      setze(bester);
+    });
+    feld.addEventListener("pointerleave", () => { feld.classList.remove("misst"); setze(-1); });
+  };
+
+  /* ---------- Tiefe: Karten neigen sich leicht zur Maus, Licht folgt ihr (Stärke: --grad im Stylesheet) ---------- */
+  if (maus && !ruhig) document.querySelectorAll("[data-neigen], .stand").forEach((el) => {
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.classList.add("neigt");
+      el.style.setProperty("--nx", (x * 2 - 1).toFixed(3));
+      el.style.setProperty("--ny", (y * 2 - 1).toFixed(3));
+      el.style.setProperty("--lx", `${(x * 100).toFixed(1)}%`);
+      el.style.setProperty("--ly", `${(y * 100).toFixed(1)}%`);
+    });
+    el.addEventListener("pointerleave", () => { el.classList.remove("neigt"); el.style.setProperty("--nx", 0); el.style.setProperty("--ny", 0); });
+  });
+
+  // Fotos auf Unterseiten
+  document.querySelectorAll(".anlage__bild").forEach((bild) => {
+    fadenkreuz(bild, bild, (n, punkte) => punkte.forEach((p, i) => p.classList.toggle("an", i === n)));
+    bild.addEventListener("click", () => zeigeGross(bild));
+  });
+
+  /* ---------- Prüfstand: Fälle wechseln, Befunde laufen nacheinander durch ----------
+     Taktgeber ist die Linie unter dem aktiven Befund (CSS-Animation), beim Ende kommt der nächste. */
+  const stand = document.querySelector(".pruefstand");
+  if (stand) {
+    const reiter = [...stand.querySelectorAll('[role="tab"]')];
+    const teile = [...stand.querySelectorAll("[data-teil]")];
+    const lauf = stand.querySelector('[data-werkzeug="lauf"]');
+    let fall = 0, punkt = 0, sichtbar = true, amZeiger = false;
+
+    const blatt = () => stand.querySelector(`.blatt[data-teil="${fall}"]`);
+    const liste = () => [...stand.querySelectorAll(`.akte__fall[data-teil="${fall}"] .befund`)];
+    const zeigePunkt = (n) => {
+      punkt = n;
+      blatt().querySelectorAll(".befunde i").forEach((p, i) => p.classList.toggle("an", i === n));
+      liste().forEach((b, i) => b.classList.toggle("ist-an", i === n));
+    };
+    const halt = () => stand.classList.toggle("haelt", !sichtbar || amZeiger || document.hidden);
+    const zeigeFall = (n, fokus) => {
+      fall = n;
+      teile.forEach((el) => { el.hidden = +el.dataset.teil !== n; el.classList.remove("kommt"); });
+      reiter.forEach((r, i) => { r.setAttribute("aria-selected", String(i === n)); r.tabIndex = i === n ? 0 : -1; });
+      blatt().classList.add("kommt");
+      if (fokus) reiter[n].focus();
+      reiter[n].scrollIntoView({ block: "nearest", inline: "nearest" });
+      zeigePunkt(0);
     };
 
-    const zeichne = (t) => {
-      if (!lampe.aktiv) {
-        lampe.zx = b * (b < 1000 ? .62 : .7) + Math.sin(t * .00021) * b * .14;
-        lampe.zy = h * .48 + Math.sin(t * .00029 + 1.3) * h * .26;
-      }
-      lampe.x += (lampe.zx - lampe.x) * .08;
-      lampe.y += (lampe.zy - lampe.y) * .08;
-      lampe.st += (lampe.zst - lampe.st) * .05;
+    reiter.forEach((r, i) => {
+      r.addEventListener("click", () => zeigeFall(i));
+      r.addEventListener("keydown", (e) => {
+        const schritt = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (schritt) { e.preventDefault(); zeigeFall((i + schritt + reiter.length) % reiter.length, true); }
+      });
+    });
+    stand.querySelectorAll(".befund").forEach((b) => {
+      const zeige = () => zeigePunkt(+b.dataset.n);
+      b.addEventListener("click", zeige);
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") zeige(); });
+    });
+    stand.addEventListener("animationend", (e) => {
+      if (e.animationName === "fuellen") zeigePunkt((punkt + 1) % liste().length);
+    });
+    stand.querySelectorAll(".blatt").forEach((b) => {
+      fadenkreuz(b, b, (n) => { if (n >= 0) zeigePunkt(n); });
+      b.addEventListener("click", () => zeigeGross(b));
+    });
+    // Unter der Maus oder mit Tastaturfokus steht der Durchlauf still
+    stand.querySelectorAll(".fahrzeug, .akte").forEach((k) => {
+      k.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { amZeiger = true; halt(); } });
+      k.addEventListener("pointerleave", () => { amZeiger = false; halt(); });
+    });
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; halt(); }).observe(stand.querySelector(".akte"));
+    document.addEventListener("visibilitychange", halt);
 
-      ctx.clearRect(0, 0, b, h);
-      const abstand = Math.max(24, Math.min(40, h / 20));
-      const sigma = Math.max(90, Math.min(b, h) * .2);
-      const s2 = 2 * sigma * sigma;
-      const welle = t * .00032;
-      const schritt = 9;
+    const druck = (knopf, an, text) => { knopf.setAttribute("aria-pressed", String(an)); knopf.setAttribute("aria-label", text); };
+    if (ruhig) lauf.hidden = true; else stand.classList.add("laeuft");
+    lauf.addEventListener("click", () => {
+      const an = stand.classList.toggle("laeuft");
+      druck(lauf, !an, an ? "Durchlauf anhalten" : "Durchlauf starten");
+    });
+    stand.querySelector('[data-werkzeug="punkte"]').addEventListener("click", (e) => {
+      const aus = stand.classList.toggle("punkte-aus");
+      druck(e.currentTarget, aus, aus ? "Messpunkte einblenden" : "Messpunkte ausblenden");
+    });
+    stand.querySelector('[data-werkzeug="gross"]').addEventListener("click", () => zeigeGross(blatt()));
+    blatt().classList.add("kommt");
+    zeigePunkt(0);
 
-      // weicher Lichtschein der Prüflampe
-      const schein = ctx.createRadialGradient(lampe.x, lampe.y, 0, lampe.x, lampe.y, sigma * 1.5);
-      schein.addColorStop(0, `rgba(245,196,0,${.14 * lampe.st})`);
-      schein.addColorStop(1, "rgba(245,196,0,0)");
-      ctx.fillStyle = schein;
-      ctx.fillRect(0, 0, b, h);
-
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      for (let i = -3; i * abstand < h + abstand * 3; i++) {
-        const y0 = i * abstand;
-        ctx.beginPath();
-        for (let x = -schritt * 2; x <= b + schritt * 2; x += schritt) {
-          // Wölbung des Blechs: sanfte Welle, über die Zeit leicht wandernd
-          const yb = y0 + Math.sin(x * .0019 + welle + i * .21) * abstand * .32;
-          // Delle: Punkte drehen sich um die Lampe (Wirbel) und wölben sich etwas nach außen
-          const dx = x - lampe.x, dy = yb - lampe.y;
-          const f = Math.exp(-(dx * dx + dy * dy) / s2) * lampe.st;
-          const w = f * 1.25, k = 1 + f * .3;
-          const c = Math.cos(w), sn = Math.sin(w);
-          const px = lampe.x + (dx * c - dy * sn) * k;
-          const py = lampe.y + (dx * sn + dy * c) * k;
-          if (x === -schritt * 2) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.strokeStyle = grob;
-        ctx.lineWidth = abstand * .62;
-        ctx.stroke();
-        ctx.strokeStyle = fein;
-        ctx.lineWidth = abstand * .2;
-        ctx.stroke();
-      }
+    /* Wer zahlt? */
+    const zahlt = stand.querySelector(".zahlt");
+    const ring = zahlt.querySelector(".ring"), balken = zahlt.querySelector(".balken");
+    const regler = zahlt.querySelector(".zahlt__regler"), schieber = regler.querySelector("input");
+    const anteil = (p) => {
+      ring.style.setProperty("--anteil", p);
+      balken.style.setProperty("--anteil", p);
+      ring.querySelector("strong").textContent = `${p} %`;
+      const [a, b] = zahlt.querySelectorAll(".balken__text b");
+      a.textContent = `${p} %`;
+      b.textContent = `${100 - p} %`;
     };
+    zahlt.addEventListener("submit", (e) => e.preventDefault());
+    zahlt.querySelectorAll('input[name="lage"]').forEach((r) => {
+      const waehle = () => {
+        zahlt.querySelector(".zahlt__titel").textContent = r.dataset.titel;
+        zahlt.querySelector(".zahlt__text").textContent = r.dataset.text;
+        regler.hidden = r.value !== "1";
+        anteil(r.value === "1" ? +schieber.value : +r.dataset.anteil);
+      };
+      r.addEventListener("change", waehle);
+      if (r.checked) waehle();
+    });
+    schieber.addEventListener("input", () => anteil(+schieber.value));
 
-    const schleife = (t) => {
-      if (!sichtbar || document.hidden) { laeuft = false; return; }
-      zeichne(t);
-      requestAnimationFrame(schleife);
-    };
-    const starte = () => {
-      if (ruhig) { zeichne(0); return; }
-      if (!laeuft) { laeuft = true; requestAnimationFrame(schleife); }
-    };
-
-    masse();
-    if (ruhig) { lampe.st = lampe.zst; zeichne(0); }
-    if ("ResizeObserver" in window) new ResizeObserver(() => { masse(); if (ruhig) zeichne(0); }).observe(leinwand);
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; if (sichtbar) starte(); }).observe(hero);
-    }
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) starte(); });
-
-    const folge = (e) => {
-      const r = leinwand.getBoundingClientRect();
-      lampe.zx = e.clientX - r.left;
-      lampe.zy = e.clientY - r.top;
-      lampe.aktiv = true;
-      lampe.zst = 1;
-      if (ruhig) { lampe.x = lampe.zx; lampe.y = lampe.zy; lampe.st = 1; zeichne(0); }
-    };
-    hero.addEventListener("pointermove", folge, { passive: true });
-    hero.addEventListener("pointerdown", folge, { passive: true });
-    hero.addEventListener("pointerleave", () => { lampe.aktiv = false; lampe.zst = .8; });
-    starte();
+    /* Was ist passiert? Text bleibt im Browser, bis jemand auf Senden tippt */
+    const anliegen = stand.querySelector(".anliegen");
+    const feld = anliegen.querySelector("textarea");
+    const wa = anliegen.querySelector("[data-whatsapp]");
+    const waZiel = wa.href;
+    let betreff = null;
+    anliegen.querySelector(".anliegen__feld").hidden = false;
+    anliegen.querySelectorAll(".anliegen__wahl button").forEach((b, _, alle) => {
+      b.addEventListener("click", () => {
+        const vorher = [...alle].find((x) => x.getAttribute("aria-pressed") === "true");
+        const rest = vorher && feld.value.startsWith(vorher.dataset.text) ? feld.value.slice(vorher.dataset.text.length) : feld.value;
+        alle.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        betreff = +b.dataset.betreff;
+        feld.value = b.dataset.text + rest;
+        feld.focus();
+        feld.setSelectionRange(feld.value.length, feld.value.length);
+      });
+    });
+    wa.addEventListener("click", () => {
+      const text = feld.value.trim();
+      wa.href = text ? `${waZiel}?text=${encodeURIComponent(text)}` : waZiel;
+    });
+    anliegen.querySelector("[data-formular]").addEventListener("click", () => {
+      const form = document.querySelector("#kontakt .st-form");
+      if (!form) return;
+      if (feld.value.trim()) form.elements.nachricht.value = feld.value.trim();
+      if (betreff !== null) form.elements.betreff.selectedIndex = betreff;
+      setTimeout(() => form.elements.name.focus({ preventScroll: true }), 50); // nach dem Sprung zu #kontakt
+    });
   }
 
-  /* ---------- Anlagen: Prüflampe mit der Maus, Befunde erscheinen im Lichtkegel, Klick öffnet groß ---------- */
-  const ansicht = document.querySelector(".bildansicht");
-  document.querySelectorAll(".anlage__bild").forEach((bild) => {
-    const ebene = bild.querySelector(".befunde");
-    const punkte = [...bild.querySelectorAll(".befunde i")].map((el) => ({
-      el, x: parseFloat(el.style.getPropertyValue("--px")) / 100, y: parseFloat(el.style.getPropertyValue("--py")) / 100,
-    }));
-    if (maus) {
-      bild.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") bild.classList.add("licht-an"); });
-      bild.addEventListener("pointerleave", () => {
-        bild.classList.remove("licht-an");
-        punkte.forEach((p) => p.el.classList.remove("an"));
-      });
-      bild.addEventListener("pointermove", (e) => {
-        if (e.pointerType !== "mouse") return;
-        const r = bild.getBoundingClientRect();
-        const x = e.clientX - r.left, y = e.clientY - r.top;
-        const radius = Math.max(110, Math.min(230, r.width * .2));
-        bild.style.setProperty("--x", `${x}px`);
-        bild.style.setProperty("--y", `${y}px`);
-        bild.style.setProperty("--r", `${radius}px`);
-        // Lage der Punkte über die Befund-Ebene messen (bei beschnittenen Bühnenfotos ist sie größer als das Feld)
-        const o = ebene ? ebene.getBoundingClientRect() : r;
-        punkte.forEach((p) => p.el.classList.toggle("an", Math.hypot(o.left - r.left + p.x * o.width - x, o.top - r.top + p.y * o.height - y) < radius * .85));
-      });
-    }
-    bild.addEventListener("click", () => {
-      const gross = bild.dataset.gross;
-      if (!ansicht || typeof ansicht.showModal !== "function") { location.href = gross; return; }
-      const img = ansicht.querySelector("img");
-      img.src = gross;
-      img.alt = bild.querySelector("img")?.alt || "";
-      ansicht.querySelector("p").textContent = bild.dataset.text || "";
-      ansicht.showModal();
-    });
-  });
   if (ansicht) {
     ansicht.querySelector(".bildansicht__zu").addEventListener("click", () => ansicht.close());
     ansicht.addEventListener("click", (e) => { if (e.target === ansicht) ansicht.close(); });

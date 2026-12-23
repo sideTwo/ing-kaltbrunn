@@ -1,11 +1,21 @@
 # ing-kaltbrunn.de – Relaunch 2026
 
 Webseite für das Ingenieurbüro Kaltbrunn (Kfz-Sachverständiger Nurettin Sogukcesme, Heppenheim).
-Konzept B „Streiflicht“: Der Gutachter macht sichtbar, was man mit bloßem Auge nicht sieht. Dunkler Lack-Graphit,
-Prüflicht-Gelb als einziger Akzent, Saira Semi Condensed + Atkinson Hyperlegible. Im Hero spiegeln sich Lichtstreifen
-wie im Lack und verdrehen sich um den Mauszeiger zu einer „Delle“ (Canvas, `assets/seite.js`). Fotos sind „Anlagen“:
-Mit der Maus wird das Bild zur Prüflampe und zeigt die Befund-Punkte (`BEFUNDE` in `_quelle/helfer.mjs`, Angaben in %).
-Konzept A „Das Gutachten“ wurde verworfen und liegt in `../_material/konzept-a/`.
+Konzept C „Prüfstand“ (seit 2026-12-23): räumliche Prüf-Oberfläche mit erhabenen Karten, dunklen Navy-Ebenen, Pillen und dünner großer Schrift
+(Host Grotesk). Genau ein Akzent: Kaltbrunn-Blau #003DA5 aus dem Logo. Stilvorlage war ein Dribbble-Shot (InspectAI von RonDesignLab),
+übernommen ist nur das Prinzip.
+
+- **Prüfstand** (Startseite, `pruefstand()` in `_quelle/bausteine.mjs`): fünf echte Fälle als Reiter, Messpunkte und Fadenkreuz auf dem Foto,
+  daneben die Akte mit den Befunden. Punkte stehen in `BEFUNDE` (`_quelle/helfer.mjs`), Angaben in % des Fotos.
+- **Ebenen**: Grund, Wanne (`.stimmen`), Karte (`.karte`), dunkle Bühne (`.nacht` stellt nur die Farbvariablen um). `data-neigen` = Karte neigt sich zur Maus.
+- **Seitenkopf**: `grund` = Foto als dunkles Band, `bild` = Anlage als Karte. Jede dritte Inhaltskarte ist automatisch dunkel (`abschnitt()`).
+- **Messzeichnungen** (`_quelle/zeichnungen.mjs`) für Leistungen ohne eigenes Foto. Sobald echte Fotos da sind, in `LEISTUNGSFOTO` eintragen.
+- **Anruf-Button nur einmal**: oben in der Kopfzeile, am Handy in der Leiste unten. Im Inhalt stehen WhatsApp und Anfrage, die Nummer höchstens als Text.
+- **Knöpfe**: immer über `knopf({ text, href, ico, art, attr })` in `_quelle/helfer.mjs`. Farben je Art als Variablen `--k-…` in `stil.css`, `--an` = 0 Ruhe / 1 gefüllt.
+- **Wer zahlt?**: Ring und Balken zeigen den Anteil der Gegenseite. Die Rechtslage dazu steht in `QUELLEN` (`helfer.mjs`) und auf `/ablauf-und-kosten/`.
+- **Was ist passiert?**: Text bleibt im Browser, bis er per WhatsApp oder über das Formular verschickt wird.
+
+Frühere Konzepte: A „Das Gutachten“ in `../_material/konzept-a/`, B „Streiflicht“ (dunkel, gelb) im Commit `8b6db26`.
 
 ## Bauen
 
@@ -18,7 +28,7 @@ Der Build prüft Title (≤ 60), Description (70–155), genau ein h1 und tote i
 
 - `_quelle/helfer.mjs`: Betriebsdaten, Stand-Datum, Leistungen, Bewertungen, Anlagen (Fotos)
 - `_quelle/seiten.mjs`, `leistungen.mjs`, `fragen.mjs`: Inhalte
-- `_quelle/bausteine.mjs`: wiederkehrende Bausteine (Schriftfeld, Abschnitt, Formular, Lageskizze)
+- `_quelle/bausteine.mjs`: wiederkehrende Bausteine (Prüfstand, Kosten-Ring, Abschnitt, Formular, Lageskizze)
 - `assets/stil.css`, `assets/seite.js`: Gestaltung und Verhalten
 - Bilder: `../_material/werkzeug/bilder-bauen.sh` (AVIF + WebP, EXIF entfernt)
 
@@ -39,9 +49,11 @@ Die URLs `/`, `/impressum/`, `/datenschutz/` bleiben gleich wie auf der alten As
 
 - Preise oder Preisrahmen (Wertgutachten, Gutachten prüfen, technische Analyse). Bisher steht nur „vorher genannt“.
 - Kommt er zur Besichtigung zum Kunden? Wie weit? (Einsatzgebiet ist bisher Text aus der alten Seite)
-- Eigene Arbeitsfotos und ein größeres Porträt (bisher nur 256 px)
+- Eigene Arbeitsfotos und ein größeres Porträt (bisher nur 256 px), dazu je ein Foto zu Wertgutachten, Lkw/Transporter und Wohnmobil
 - Nachweise zu VDA 6.3, DGQ und Hochvolt-Qualifikation: Bezeichnung und Jahr bestätigen
 - Echte Fälle mit Ort, falls Ortsseiten gewünscht sind
+- Messpunkte auf den Fotos (`BEFUNDE`): sitzen sie fachlich richtig?
+- Rechtstexte „Wer zahlt?“ und „Worauf sich das stützt“ gegenlesen, am besten auch vom Anwalt
 - USt-IdNr. für das Impressum, falls vorhanden
 - Alle Texte gegenlesen, besonders „nie im Auftrag von Versicherungen“ und die Angaben zur Wertminderung
 - Vertrag zur Auftragsverarbeitung mit ALL-INKL abgeschlossen?

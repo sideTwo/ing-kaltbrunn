@@ -19,7 +19,7 @@ function leistungsSeite(s, o) {
     inhalt: `<h2>Häufige Fragen zum Thema</h2>\n${fragenListe(o.fragen)}\n<p><a class="link" href="${s.u("fragen/")}">Alle Fragen und Antworten</a></p>`,
   }));
   teile.push(abschnitt({
-    nr: nr(++i), rand: "Weitere Gutachten", klasse: "abschnitt--knapp",
+    nr: nr(++i), rand: "Weitere Gutachten",
     inhalt: `<h2>Das könnte auch passen</h2>\n${weitereLeistungen(s, o.slug)}\n<p>Wer was bezahlt und wie es abläuft: <a class="link" href="${s.u("ablauf-und-kosten/")}">Ablauf und Kosten eines Gutachtens</a>.</p>`,
   }));
   return {
@@ -63,7 +63,8 @@ ${tabelle({ kopf: ["Position", "Was das für Sie bedeutet"], zeilen: [
         { rand: "Kosten", inhalt: `<h2>Wer das Gutachten bezahlt</h2>
 <p><strong>Unverschuldeter Unfall:</strong> Die Haftpflichtversicherung des Unfallverursachers zahlt das Gutachten. Die Kosten gehören zu Ihrem Schaden.</p>
 <p><strong>Schuld geteilt:</strong> Die Kosten werden nach der Haftungsquote aufgeteilt. Das Gutachten lohnt sich trotzdem, weil es den Schaden sichert, solange er sichtbar ist.</p>
-<p><strong>Selbst verursacht:</strong> Dann zahlt Ihre Vollkasko den Schaden, und meist beauftragt sie den Gutachter. Eine eigene, zweite Einschätzung ist möglich, die zahlen Sie in der Regel selbst.</p>` },
+<p><strong>Selbst verursacht:</strong> Dann zahlt Ihre Vollkasko den Schaden, und meist beauftragt sie den Gutachter. Eine eigene, zweite Einschätzung ist möglich, die zahlen Sie in der Regel selbst.</p>
+<p>Die Urteile des Bundesgerichtshofs dazu stehen unter <a class="link" href="${s.u("ablauf-und-kosten/")}">Ablauf und Kosten</a>.</p>` },
         { rand: "Unabhängig", notiz: "Auftraggeber: Sie. Nie eine Versicherung.", inhalt: `<h2>Warum ein eigener Gutachter</h2>
 <p>Die Versicherung des Unfallgegners bietet oft an, einen Gutachter zu schicken. Das klingt bequem. Dieser Gutachter arbeitet aber in ihrem Auftrag, und sie zahlt am Ende den Schaden.</p>
 <p>Ich arbeite für Fahrzeughalter, Anwälte und Gerichte, nie für Versicherungen. Bevor ich Ingenieur wurde, habe ich als Nutzfahrzeug-Mechatroniker selbst repariert. Später habe ich als Qualitätsingenieur bei einem Premium-Hersteller Fahrzeuge geprüft. Ich weiß, wo ein Schaden weitergeht, als man von außen sieht.</p>` },
@@ -194,7 +195,7 @@ ${tabelle({ kopf: ["Fahrzeug", "Typische Anlässe"], zeilen: [
       titel: "Karosserievermessung und technische Analyse – Heppenheim",
       beschreibung: "Verdeckte Vorschäden finden, Reparaturen kontrollieren, unklare Fehlerbilder klären: Karosserievermessung und technische Analyse vom Ingenieur.",
       eyebrow: "Leistung 6 · Wenn die Ursache unklar ist",
-      h1: "Karosserievermessung und <em>technische Analyse</em>",
+      h1: "Karosserie&shy;vermessung und <em>technische Analyse</em>",
       lead: "Nicht jeder Schaden erklärt sich von selbst. Dann muss man messen, vergleichen und herleiten.",
       kurz: "Die Karosserievermessung zeigt, ob ein Fahrzeug nach einem Unfall oder einer Reparatur wieder maßhaltig ist und ob es verdeckte Vorschäden hat. Bei unklaren Fehlerbildern gehe ich der Ursache technisch auf den Grund und leite die Bewertung nachvollziehbar her.",
       bild: "bmw-x1-streifschaden",
@@ -226,7 +227,7 @@ export function leistungenHub(s) {
     beschreibung: "Unfallgutachten, Wertgutachten, Gegengutachten, Nutzfahrzeuge, Wohnmobile, Karosserievermessung: alle Gutachten des Ingenieurbüros Kaltbrunn im Überblick.",
     llms: { name: "Leistungen", text: "Überblick über alle sechs Gutachtenarten." },
     seitentyp: "CollectionPage",
-    inhalt: `${seitenkopf(s, { kette, eyebrow: "Leistungen", h1: "Kfz-Gutachten aus <em>einer Hand</em>",
+    inhalt: `${seitenkopf(s, { kette, eyebrow: "Leistungen", grund: "audi-a5-front-massstab", h1: "Kfz-Gutachten aus <em>einer Hand</em>",
       lead: "Sechs Arten von Gutachten, ein Ansprechpartner. Sie sprechen von der ersten Frage bis zum fertigen Gutachten mit mir.",
       kurzText: "Nach einem Unfall brauchen Sie meist ein Unfallgutachten. Für Kauf oder Verkauf ein Wertgutachten. Liegt schon ein Gutachten vor, das nicht passt, eine Prüfung. Für Lkw, Transporter und Wohnmobile gelten eigene Regeln." })}
 ${abschnitt({ nr: "1.0", rand: "Übersicht", notiz: "Nicht sicher, welches Gutachten passt? Rufen Sie an.", inhalt: `<h2>Welches Gutachten brauchen Sie?</h2>\n${tabelle({ kopf: ["Ihre Lage", "Passendes Gutachten", "Wer zahlt"], zeilen: [
@@ -238,8 +239,8 @@ ${abschnitt({ nr: "1.0", rand: "Übersicht", notiz: "Nicht sicher, welches Gutac
   ["Wohnmobil oder Wohnwagen", `<a class="link" href="${s.u("leistungen/wohnmobil-wohnwagen/")}">Wohnmobil und Wohnwagen</a>`, "Wie oben, je nach Anlass"],
   ["Vorschaden? Reparatur in Ordnung?", `<a class="link" href="${s.u("leistungen/technische-analyse/")}">Karosserievermessung und Analyse</a>`, "Sie als Auftraggeber"],
 ] })}` })}
-${abschnitt({ nr: "2.0", rand: "Alle Leistungen", inhalt: `<h2>Alle Gutachten im Einzelnen</h2>\n${leistungsZeilen(s, "2")}` })}
-${abschnitt({ nr: "3.0", rand: "Stimmen", klasse: "abschnitt--knapp", inhalt: `<h2>Was Kunden schreiben</h2>\n${stimmen(2, 1)}` })}
+${abschnitt({ nr: "2.0", rand: "Alle Leistungen", frei: true, inhalt: `<h2>Alle Gutachten im Einzelnen</h2>\n${leistungsZeilen(s)}` })}
+${abschnitt({ nr: "3.0", rand: "Stimmen", frei: true, inhalt: `${stimmen(2, 1, "Was Kunden schreiben")}` })}
 ${schluss(s)}`,
   };
 }

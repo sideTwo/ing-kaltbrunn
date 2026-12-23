@@ -9,11 +9,11 @@ export const GRUPPEN = [
     titel: "Kosten und Ihr Recht",
     fragen: [
       { frage: "Wer zahlt das Gutachten nach einem Unfall?",
-        antwort: "War der Unfall nicht Ihre Schuld, zahlt die Haftpflichtversicherung des Unfallverursachers das Gutachten. Die Kosten gehören zum Schaden, der Ihnen ersetzt wird. Ist die Schuld geteilt, wird nach der Haftungsquote aufgeteilt." },
+        antwort: "War der Unfall nicht Ihre Schuld, zahlt die Haftpflichtversicherung des Unfallverursachers das Gutachten. Die Kosten gehören zum Schaden, der Ihnen ersetzt wird. Ist die Schuld geteilt, zahlt die Gegenseite nur ihren Anteil (Haftungsquote, BGH VI ZR 133/11)." },
       { frage: "Darf ich den Gutachter selbst aussuchen?",
         antwort: "Ja. Nach einem unverschuldeten Unfall wählen Sie den Gutachter selbst. Sie müssen sich nicht auf einen Gutachter einlassen, den die Versicherung des Unfallgegners vorschlägt oder schickt." },
       { frage: "Ab welcher Schadenhöhe lohnt sich ein Gutachten?",
-        antwort: "Bei sehr kleinen Schäden reicht oft ein Kostenvoranschlag. Die Gerichte ziehen diese Bagatellgrenze meist irgendwo zwischen 750 und 1.000 Euro. Ob Ihr Schaden darüber liegt, sieht man von außen nicht immer, denn hinter Stoßfängern sitzen Träger, Halter und Sensoren. Das klären wir bei der kostenlosen Erstanfrage." },
+        antwort: "Bei sehr kleinen Schäden reicht oft ein Kostenvoranschlag. Die Gerichte ziehen diese Bagatellgrenze meist irgendwo zwischen 750 und 1.000 Euro. Der Bundesgerichtshof hat 2004 nicht beanstandet, dass schon bei rund 716 Euro kein Bagatellschaden mehr vorlag (VI ZR 365/03). Ob Ihr Schaden darüber liegt, sieht man von außen nicht immer, denn hinter Stoßfängern sitzen Träger, Halter und Sensoren. Das klären wir bei der kostenlosen Erstanfrage." },
       { frage: "Was ist der Unterschied zwischen Gutachten und Kostenvoranschlag?",
         antwort: "Ein Kostenvoranschlag nennt nur den Reparaturpreis einer Werkstatt. Ein Gutachten hält zusätzlich Wertminderung, Wiederbeschaffungswert, Restwert und Reparaturdauer fest und sichert den Schaden mit Fotos als Beweis." },
       { frage: "Was passiert bei einem Totalschaden?",

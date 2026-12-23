@@ -1,111 +1,105 @@
 // Inhalte aller Seiten außer den Leistungsseiten (die stehen in leistungen.mjs).
 
-import { DOMAIN, BETRIEB, STAND, ANLAGEN, STIMMEN, PFEIL } from "./helfer.mjs";
+import { DOMAIN, BETRIEB, STAND, ANLAGEN, STIMMEN, QUELLEN, PFEIL } from "./helfer.mjs";
 import {
-  abschnitt, marke, kurz, massstab, eyebrow, knoepfe, figurAnlage, ansprechpartner, tabelle, fragenListe, fragenSchema,
-  stimmen, seitenkopf, schluss, leistungsZeilen, formular, lageskizze,
+  abschnitt, marke, eyebrow, knoepfe, figurAnlage, pruefstand, quellen, ansprechpartner, tabelle, fragenListe, fragenSchema,
+  stimmen, seitenkopf, schluss, leistungsZeilen, formular, lageskizze, mappe, rueckfrage,
 } from "./bausteine.mjs";
 import { leistungsSeiten, leistungenHub } from "./leistungen.mjs";
-import { GRUPPEN, ALLE_FRAGEN } from "./fragen.mjs";
+import { GRUPPEN, ALLE_FRAGEN, frage } from "./fragen.mjs";
 
 const ORTSLISTE = "Heppenheim, Bensheim, Lorsch, Zwingenberg, Bürstadt, Lampertheim, Biblis, Viernheim, Weinheim, Lindenfels, Fürth im Odenwald, Mannheim, Worms, Darmstadt und Heidelberg";
 
 const ABLAUF = [
-  ["Anfrage", `Sie rufen an oder schreiben per WhatsApp: ${BETRIEB.telefon}. Wir klären, was passiert ist und welches Gutachten Sie brauchen. Die Erstanfrage ist kostenlos.`],
+  ["Anfrage", `Sie rufen an oder schreiben per WhatsApp: ${BETRIEB.telefon.replace(" ", "&nbsp;")}. Wir klären, was passiert ist und welches Gutachten Sie brauchen. Die Erstanfrage ist kostenlos.`],
   ["Besichtigung", "Wir vereinbaren einen Termin. Ich sehe mir das Fahrzeug an und dokumentiere den Schaden mit Fotos und Maßstab, bevor repariert wird."],
   ["Gutachten", "Ich kalkuliere die Reparatur und ermittle Wertminderung, Wiederbeschaffungswert und Reparaturdauer. Alles nachvollziehbar begründet."],
   ["Regulierung", "Sie bekommen das Gutachten und reichen es bei der Versicherung des Unfallgegners oder über Ihren Anwalt ein."],
 ];
-const ablaufListe = (nrBasis) => `<ol class="ablauf">
-${ABLAUF.map(([t, x], i) => `  <li class="ablauf__schritt"><span class="ablauf__nr">${nrBasis}.${i + 1}</span><h3>${t}</h3><p>${x}</p></li>`).join("\n")}
+const ablaufListe = () => `<ol class="ablauf">
+${ABLAUF.map(([t, x], i) => `  <li class="karte ablauf__schritt" data-neigen="3"><b class="ablauf__nr" aria-hidden="true">${i + 1}</b><span class="ablauf__balken" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h3>${t}</h3><p>${x}</p></li>`).join("\n")}
 </ol>`;
 
-const kontaktDaten = (s) => `<dl class="daten">
+const kontaktDaten = (s) => `<dl class="karte daten">
   <div><dt>Telefon und WhatsApp</dt><dd><a href="${BETRIEB.telefonLink}">${BETRIEB.telefon}</a></dd></div>
   <div><dt>Erreichbar</dt><dd>${BETRIEB.zeitenLang}</dd></div>
   <div><dt>E-Mail</dt><dd><a href="mailto:${BETRIEB.mail}">${BETRIEB.mail}</a></dd></div>
   <div><dt>Büro</dt><dd>${BETRIEB.name}<br>${BETRIEB.strasse}<br>${BETRIEB.plz} ${BETRIEB.ort}<br><a class="link" href="${BETRIEB.route}" rel="noopener">Route planen ${PFEIL}</a></dd></div>
-</dl>`;
+</dl>
+<div class="karte nacht nacht--karte bereit"><h3>Gut, wenn Sie das zur Hand haben</h3>
+  <ul><li>Fahrzeugschein</li><li>Daten des Unfallgegners</li><li>Schadennummer, falls vorhanden</li><li>Ihre Fotos vom Unfallort</li></ul>
+  <p>Fehlt etwas, ist das kein Grund zu warten. <a class="link" href="${s.u("nach-dem-unfall/")}">Was nach dem Unfall zu tun ist</a></p></div>`;
 
 /* =========================== Startseite =========================== */
+const FAELLE = [
+  ["bmw-x1-streifschaden", "BMW X1"],
+  ["toyota-corolla-stossfaenger", "Corolla, Heck"],
+  ["bmw-dellensegel-lack", "Delle im Lack"],
+  ["toyota-corolla-heck-links", "Corolla, Achse"],
+  ["audi-a6-heck-rechts", "Audi A6"],
+];
 function startseite(s) {
-  const tafel = ["bmw-dellensegel-lack", "toyota-corolla-heck-links", "toyota-corolla-stossfaenger", "audi-a6-heck-rechts"];
+  const kurzfragen = ["Wer zahlt das Gutachten", "Darf ich den Gutachter", "Ab welcher Schadenhöhe", "Darf ich das Auto vor", "In welchem Gebiet"].map(frage);
   return {
     pfad: "",
     titel: "Kfz-Gutachter Heppenheim – Ingenieurbüro Kaltbrunn",
-    beschreibung: "Unabhängiger Kfz-Gutachter in Heppenheim: Unfallgutachten, Wertgutachten, Gegengutachten vom Ingenieur. Nach unverschuldetem Unfall zahlt der Gegner.",
-    llms: { name: "Startseite", text: "Überblick: Leistungen, Ihr Recht nach dem Unfall, Aufnahmen aus Gutachten, Ablauf, Gebiet, Kontakt." },
+    beschreibung: "Kfz-Gutachter und Kfz-Sachverständiger in Heppenheim: Unfallgutachten, Wertgutachten, Gegengutachten. Nach unverschuldetem Unfall zahlt der Gegner.",
+    llms: { name: "Startseite", text: "Überblick: Leistungen, wer das Gutachten zahlt, Aufnahmen aus Gutachten, Ihr Recht nach dem Unfall, Ablauf, Gebiet, Kontakt." },
     klasse: "start",
-    inhalt: `<section class="hero">
-  <canvas class="hero__streifen" aria-hidden="true"></canvas>
-  <div class="rahmen hero__raster">
-    <div class="hero__text">
-      ${eyebrow(`${BETRIEB.name} · Kfz-Sachverständiger`)}
-      <h1>Kfz-Gutachter <em>in Heppenheim</em></h1>
-      <p class="lead">Nach einem Unfall, vor einem Kauf oder wenn ein Gutachten nicht stimmt: Ich bin Ingenieur für Maschinenbau und arbeite als freier Kfz-Sachverständiger. Nie im Auftrag einer Versicherung.</p>
-      ${kurz("War der Unfall nicht Ihre Schuld, zahlt die Versicherung des Unfallgegners das Gutachten. Den Gutachter wählen Sie selbst.")}
-      ${knoepfe()}
-      <a class="bewertung" href="#stimmen"><span class="sterne" aria-hidden="true">★★★★★</span> ${BETRIEB.bewertung.schnitt} · ${BETRIEB.bewertung.anzahl} Google-Bewertungen</a>
-    </div>
-    <div class="hero__seite">
-      ${ansprechpartner(s)}
-      <p class="hero__hinweis">Streiflicht: Im gespiegelten Streifenmuster wird eine flache Delle sichtbar. So prüfe ich Lack.</p>
-    </div>
+    inhalt: `<section class="start-kopf rahmen">
+  <h1>Kfz<span class="bs">-</span>Gutachter <em>in Heppenheim</em></h1>
+  <p class="lead">War der Unfall nicht Ihre Schuld, zahlt die Versicherung des Unfallgegners das Gutachten. Den Kfz-Sachverständigen wählen Sie selbst. Ich bin Ingenieur und arbeite nie im Auftrag einer Versicherung.</p>
+  ${knoepfe("#kontakt")}
+</section>
+${pruefstand(s, FAELLE)}
+<section class="satz nacht" aria-labelledby="satz-titel">
+  <div class="satz__bild" aria-hidden="true">${s.bild("mercedes-e-klasse-front-massstab", { alt: "", sizes: "(min-width: 1000px) 66vw, 100vw" })}</div>
+  <div class="rahmen satz__innen">
+  <h2 id="satz-titel">Was nicht fotografiert ist, hat es im Streit nicht gegeben.</h2>
+  <div class="karte satz__karte" data-neigen="2">
+    <p>Eine Versicherung, die kürzen will, sucht die Lücke in der Dokumentation. Deshalb lieber dreißig Aufnahmen zu viel als eine zu wenig. Der Maßstab im Bild hält die Höhe über der Fahrbahn fest und ist oft das Einzige, womit sich eine falsche Schadendarstellung widerlegen lässt.</p>
+    <p class="hinweis">Alle Bilder stammen aus abgeschlossenen Aufträgen. Kennzeichen sind unkenntlich gemacht.</p>
+  </div>
   </div>
 </section>
-<section class="buehne" aria-labelledby="buehne-titel">
-  ${figurAnlage(s, "bmw-x1-streifschaden", { sizes: "100vw", klasse: "anlage--buehne" })}
-  <div class="rahmen">
-    <div class="buehne__text">
-      <div>
-        ${marke("1", "Befund", "Lieber dreißig Aufnahmen zu viel als eine zu wenig.")}
-        <h2 id="buehne-titel">Was nicht fotografiert ist, hat es im Streit nicht gegeben.</h2>
-      </div>
-      <div>
-        <p>Eine Versicherung, die kürzen will, sucht die Lücke in der Dokumentation. Der Maßstab im Bild hält die Höhe über der Fahrbahn fest und ist oft das Einzige, womit sich eine falsche Schadendarstellung widerlegen lässt.</p>
-        <p class="buehne__hinweis">Alle Bilder stammen aus abgeschlossenen Aufträgen, Kennzeichen sind unkenntlich gemacht. Fahren Sie mit der Maus über ein Bild: Das Prüflicht zeigt, was markiert ist.</p>
-      </div>
-    </div>
-    <div class="bildtafel">
-${tafel.map((b) => figurAnlage(s, b, { sizes: "(min-width: 1000px) 24vw, (min-width: 680px) 50vw, 100vw" })).join("\n")}
-    </div>
-    <p><a class="link" href="${s.u("referenzen/")}">Alle sieben Fälle mit Beschreibung ${PFEIL}</a></p>
-  </div>
-</section>
-${abschnitt({ nr: "2.0", rand: "Leistungen", notiz: "Sechs Arten von Gutachten, ein Ansprechpartner.", inhalt: `<h2>Wobei ich Ihnen helfe</h2>
-${leistungsZeilen(s, "2")}
+${abschnitt({ nr: "1", rand: "Leistungen", notiz: "Sechs Arten von Gutachten, ein Ansprechpartner.", frei: true, inhalt: `<h2>Wobei ich Ihnen helfe</h2>
+${leistungsZeilen(s)}
 <p><a class="link" href="${s.u("leistungen/")}">Welches Gutachten passt zu Ihnen? Zur Übersicht ${PFEIL}</a></p>` })}
-<section class="recht" aria-labelledby="recht-titel">
-  <div class="rahmen">
-    ${marke("3", "Ihr Recht")}
+<section class="recht rahmen" aria-labelledby="recht-titel">
+  <div class="recht__innen">
+    ${marke("2", "Ihr Recht")}
     <h2 id="recht-titel">Nach einem unverschuldeten Unfall entscheiden Sie.</h2>
+    ${mappe(s)}
     <ol class="recht__punkte">
-      <li><span>3.1</span><h3>Freie Gutachterwahl</h3><p>Sie dürfen Ihren Gutachter selbst wählen. Auf einen Gutachter, den die Versicherung des Unfallgegners schickt, müssen Sie sich nicht einlassen.</p></li>
-      <li><span>3.2</span><h3>Kosten trägt der Verursacher</h3><p>Das Gutachten gehört zum Schaden. Bezahlt wird es von der Haftpflichtversicherung des Unfallverursachers.</p></li>
-      <li><span>3.3</span><h3>Schutz vor Kürzungen</h3><p>Versicherungen rechnen Schäden gern klein. Ein unabhängiges Gutachten hält fest, was Ihnen zusteht, mit Fotos als Beweis.</p></li>
+      <li><h3>Freie Gutachterwahl</h3><p>Sie dürfen Ihren Gutachter selbst wählen. Auf einen Gutachter, den die Versicherung des Unfallgegners schickt, müssen Sie sich nicht einlassen.</p></li>
+      <li><h3>Kosten trägt der Verursacher</h3><p>Das Gutachten gehört zum Schaden. Bezahlt wird es von der Haftpflichtversicherung des Unfallverursachers.</p></li>
+      <li><h3>Schutz vor Kürzungen</h3><p>Versicherungen rechnen Schäden gern klein. Ein unabhängiges Gutachten hält fest, was Ihnen zusteht, mit Fotos als Beweis.</p></li>
     </ol>
-    <p class="recht__weiter"><a class="link link--dunkel" href="${s.u("ablauf-und-kosten/")}">Wer was bezahlt: Ablauf und Kosten ${PFEIL}</a> <a class="link link--dunkel" href="${s.u("nach-dem-unfall/")}">Checkliste nach dem Unfall ${PFEIL}</a></p>
+    <p class="recht__weiter"><a class="link" href="${s.u("ablauf-und-kosten/")}">Wer was bezahlt: Ablauf und Kosten ${PFEIL}</a> <a class="link" href="${s.u("nach-dem-unfall/")}">Checkliste nach dem Unfall ${PFEIL}</a></p>
   </div>
 </section>
-${abschnitt({ nr: "4.0", rand: "Zur Person", notiz: "Viele Kunden nennen mich einfach Nuri.", klasse: "abschnitt--person", inhalt: `<div class="person">
+${abschnitt({ nr: "3", rand: "Zur Person", notiz: "Viele Kunden nennen mich einfach Nuri.", frei: true, inhalt: `<div class="person">
   <div class="person__text">
     <h2>Vom Blaumann über das Studium zum Gutachter</h2>
     <p>Angefangen habe ich als Nutzfahrzeug-Mechatroniker in der Werkstatt. Dann habe ich Maschinenbau studiert und als Qualitätsingenieur bei einem Premium-Automobilhersteller gearbeitet. Dort ging es jeden Tag um die Frage: Stimmt das, was hier gebaut wurde?</p>
     <p>Diese Frage stelle ich heute bei jedem Schaden. Wenn Sie anrufen, sprechen Sie direkt mit mir. Es gibt kein Callcenter.</p>
+    <ul class="plaketten"><li>Prozessauditor VDA 6.3</li><li>DGQ-Qualitätsmanager</li><li>Elektrofachkraft für Hochvolt-Komponenten</li><li>15+ Jahre Branchenerfahrung</li></ul>
     <p><a class="link" href="${s.u("ueber-mich/")}">Mehr über mich ${PFEIL}</a></p>
   </div>
-  <dl class="nachweise">
-    <div><dt>Abschluss</dt><dd>B. Eng. Maschinenbau</dd></div>
-    <div><dt>Ausbildung</dt><dd>Nutzfahrzeug-Mechatroniker</dd></div>
-    <div><dt>Qualifikation</dt><dd>Prozessauditor VDA 6.3</dd></div>
-    <div><dt>Qualifikation</dt><dd>DGQ-Qualitätsmanager</dd></div>
-    <div><dt>Qualifikation</dt><dd>Elektrofachkraft für Hochvolt-Komponenten</dd></div>
-    <div class="nachweise__zahl"><dt>Branchenerfahrung</dt><dd>15+ Jahre</dd></div>
-  </dl>
+  ${ansprechpartner(s)}
+  <ol class="weg">
+    <li class="karte"><span>Werkstatt</span><strong>Nutzfahrzeug-Mechatroniker</strong></li>
+    <li class="karte"><span>Studium</span><strong>B. Eng. Maschinenbau</strong></li>
+    <li class="karte"><span>Industrie</span><strong>Qualitätsingenieur im Automobilbau</strong></li>
+    <li class="karte weg__heute"><span>Heute</span><strong>Freier Kfz-Sachverständiger</strong></li>
+  </ol>
 </div>` })}
-${abschnitt({ id: "stimmen", nr: "5.0", rand: "Stimmen", notiz: "Wörtlich aus dem Google-Profil, Namen gekürzt.", inhalt: `<h2>Was meine Kunden auf Google schreiben</h2>\n${stimmen(3)}` })}
-${abschnitt({ nr: "6.0", rand: "Ablauf", notiz: "Vom ersten Anruf bis zur Zahlung.", klasse: "abschnitt--ablauf", inhalt: `<h2>So läuft ein Unfallgutachten ab</h2>\n${ablaufListe("6")}\n<p><a class="link" href="${s.u("ablauf-und-kosten/")}">Ablauf und Kosten im Detail ${PFEIL}</a></p>` })}
-${abschnitt({ nr: "7.0", rand: "Gebiet", notiz: "Sitz: Mannheimer Straße 1, Heppenheim.", klasse: "abschnitt--gebiet", inhalt: `<div class="gebiet">
+${abschnitt({ id: "stimmen", nr: "4", rand: "Stimmen", notiz: "Wörtlich aus dem Google-Profil, Namen gekürzt.", frei: true, inhalt: `${stimmen(3, 0, "Was meine Kunden auf Google schreiben")}` })}
+${abschnitt({ nr: "5", rand: "Ablauf", notiz: "Vom ersten Anruf bis zur Zahlung.", frei: true, klasse: "nacht nachtband", inhalt: `<h2>So läuft ein Unfallgutachten ab</h2>\n${ablaufListe()}\n<p><a class="link" href="${s.u("ablauf-und-kosten/")}">Ablauf und Kosten im Detail ${PFEIL}</a></p>` })}
+${abschnitt({ nr: "6", rand: "Kurz beantwortet", notiz: "Allgemeine Hinweise, keine Rechtsberatung.", beiseite: rueckfrage(s), inhalt: `<h2>Das fragen fast alle zuerst</h2>
+${fragenListe(kurzfragen)}
+<p><a class="link" href="${s.u("fragen/")}">Alle Fragen und Antworten ${PFEIL}</a></p>` })}
+${abschnitt({ nr: "7", rand: "Gebiet", notiz: "Sitz: Mannheimer Straße 1, Heppenheim.", frei: true, inhalt: `<div class="gebiet nacht nacht--karte">
   <div>
     <h2>Von Heppenheim aus für die ganze Region</h2>
     <p>Mein Büro liegt in Heppenheim an der Bergstraße. Ich bin ${BETRIEB.region} tätig. Dazu gehören zum Beispiel ${ORTSLISTE}.</p>
@@ -113,10 +107,10 @@ ${abschnitt({ nr: "7.0", rand: "Gebiet", notiz: "Sitz: Mannheimer Straße 1, Hep
   </div>
   ${lageskizze()}
 </div>` })}
-${abschnitt({ id: "kontakt", nr: "8.0", rand: "Kontakt", notiz: "Die Erstanfrage ist kostenlos.", klasse: "abschnitt--kontakt", inhalt: `<h2>Schreiben Sie mir oder rufen Sie an</h2>
+${abschnitt({ id: "kontakt", nr: "8", rand: "Kontakt", notiz: "Die Erstanfrage ist kostenlos.", frei: true, inhalt: `<h2>Schreiben Sie mir oder rufen Sie an</h2>
 <div class="kontakt">
   ${formular(s)}
-  ${kontaktDaten(s)}
+  <div class="kontakt__neben">${kontaktDaten(s)}</div>
 </div>` })}`,
   };
 }
@@ -129,7 +123,7 @@ function ablaufUndKosten(s) {
     titel: "Was kostet ein Kfz-Gutachten? Ablauf und Kosten",
     beschreibung: "Wer zahlt das Kfz-Gutachten? Nach unverschuldetem Unfall die gegnerische Versicherung. Übersicht für Haftpflicht, Kasko, Wertgutachten und Ablauf.",
     llms: { name: "Ablauf und Kosten", text: "Wer das Gutachten zahlt (Haftpflicht, Teilschuld, Kasko, Wertgutachten) und wie der Ablauf in vier Schritten ist." },
-    inhalt: `${seitenkopf(s, { kette, eyebrow: "Die wichtigste Frage zuerst", h1: "Ablauf und Kosten eines <em>Kfz-Gutachtens</em>",
+    inhalt: `${seitenkopf(s, { kette, eyebrow: "Die wichtigste Frage zuerst", grund: "audi-a5-front-massstab", h1: "Ablauf und Kosten eines <em>Kfz-Gutachtens</em>",
       lead: "Fast jeder fragt zuerst: Was kostet mich das? Die Antwort hängt davon ab, wer den Schaden verursacht hat.",
       kurzText: "Nach einem unverschuldeten Unfall kostet Sie das Gutachten nichts. Die Haftpflichtversicherung des Unfallverursachers zahlt es. Bei Wertgutachten, Kaskoschäden und Prüfungen ohne Unfallgegner zahlt der Auftraggeber." })}
 ${abschnitt({ nr: "1.0", rand: "Wer zahlt", notiz: "Allgemeine Hinweise, keine Rechtsberatung.", inhalt: `<h2>Wer das Gutachten bezahlt</h2>
@@ -141,7 +135,7 @@ ${tabelle({ kopf: ["Ihre Lage", "Wer zahlt das Gutachten", "Gut zu wissen"], zei
   ["Wertgutachten", "Sie als Auftraggeber", "Preis vorher erfragen."],
   ["Gutachten prüfen, Gegengutachten", "Je nach Fall", "Nach unverschuldetem Unfall können die Kosten zum Schaden gehören."],
 ] })}` })}
-${abschnitt({ nr: "2.0", rand: "Ablauf", notiz: "Erstkontakt innerhalb von 24 Stunden.", klasse: "abschnitt--ablauf", inhalt: `<h2>So läuft es ab</h2>\n${ablaufListe("2")}` })}
+${abschnitt({ nr: "2.0", rand: "Ablauf", notiz: "Erstkontakt innerhalb von 24 Stunden.", frei: true, klasse: "nacht nachtband", inhalt: `<h2>So läuft es ab</h2>\n${ablaufListe()}` })}
 ${abschnitt({ nr: "3.0", rand: "Bereithalten", inhalt: `<h2>Was Sie bereithalten sollten</h2>
 <ul class="liste">
   <li>Fahrzeugschein (Zulassungsbescheinigung Teil I)</li>
@@ -160,9 +154,13 @@ ${abschnitt({ nr: "4.0", rand: "Preis", notiz: "Wenn Sie selbst zahlen, kennen S
   <li>zusätzlichen Arbeiten wie einer Karosserievermessung</li>
 </ul>
 <p>Fragen Sie bei der kostenlosen Erstanfrage nach dem Preis für Ihren Fall.</p>` })}
-${abschnitt({ nr: "5.0", rand: "Fragen", inhalt: `<h2>Häufige Fragen zu den Kosten</h2>\n${fragenListe(GRUPPEN[0].fragen.slice(0, 5))}` })}
+${abschnitt({ nr: "5", rand: "Grundlagen", notiz: "Geprüft im Dezember 2026.", inhalt: `<h2>Worauf sich das stützt</h2>
+<p>Dass die Gegenseite das Gutachten zahlt, steht so nicht wörtlich im Gesetz. Es folgt aus dem Schadensersatzrecht und aus Urteilen des Bundesgerichtshofs:</p>
+${quellen()}` })}
+${abschnitt({ nr: "6", rand: "Fragen", inhalt: `<h2>Häufige Fragen zu den Kosten</h2>\n${fragenListe(GRUPPEN[0].fragen.slice(0, 5))}` })}
 ${schluss(s)}`,
     schema: [fragenSchema(GRUPPEN[0].fragen.slice(0, 5))],
+    zitate: QUELLEN,
   };
 }
 
@@ -186,12 +184,12 @@ function nachDemUnfall(s) {
     titel: "Unfall gehabt? Was jetzt zu tun ist – Checkliste",
     beschreibung: "Unfall mit dem Auto: Was ist jetzt zu tun? Zehn Schritte von der Unfallstelle bis zur Regulierung, vom Kfz-Sachverständigen aus Heppenheim erklärt.",
     llms: { name: "Nach dem Unfall: was tun?", text: "Checkliste in zehn Schritten von der Unfallstelle bis zur Regulierung." },
-    inhalt: `${seitenkopf(s, { kette, eyebrow: "Checkliste", h1: "Nach dem Unfall: was jetzt <em>zu tun ist</em>",
+    inhalt: `${seitenkopf(s, { kette, eyebrow: "Checkliste", grund: "toyota-corolla-stossfaenger", h1: "Nach dem Unfall: was jetzt <em>zu tun ist</em>",
       lead: "Ein Unfall bringt genug Ärger mit sich. Diese zehn Schritte helfen, dass Sie am Ende bekommen, was Ihnen zusteht.",
       kurzText: "Unfallstelle sichern, Fotos machen, Daten austauschen, nichts unterschreiben. Danach den Schaden melden und Gutachter und Werkstatt selbst wählen. Nach einem unverschuldeten Unfall zahlt die gegnerische Versicherung Gutachter, Mietwagen und Anwalt." })}
-${abschnitt({ nr: "1.0", rand: "An der Unfallstelle", notiz: "Ausdrucken und ins Handschuhfach legen.", inhalt: `<h2>Zehn Schritte nach einem Unfall</h2>
+${abschnitt({ nr: "1.0", rand: "An der Unfallstelle", notiz: "Ausdrucken und ins Handschuhfach legen.", frei: true, inhalt: `<h2>Zehn Schritte nach einem Unfall</h2>
 <ol class="checkliste">
-${SCHRITTE.map(([t, x], i) => `  <li${i === 5 ? ' class="checkliste__bruch"' : ""}><span class="checkliste__nr">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${x}</p></li>`).join("\n")}
+${SCHRITTE.map(([t, x], i) => `  <li class="karte"><span class="checkliste__nr">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${x}</p></li>`).join("\n")}
 </ol>
 <p class="hinweis">Diese Liste gibt allgemeine Hinweise und ersetzt keine Rechtsberatung.</p>` })}
 ${abschnitt({ nr: "2.0", rand: "Danach", inhalt: `<h2>Und jetzt das Gutachten</h2>
@@ -214,7 +212,7 @@ function fragenSeite(s) {
     beschreibung: "Wer zahlt das Gutachten, darf ich den Gutachter wählen, ab wann lohnt es sich? Antworten vom Kfz-Sachverständigen Nurettin Sogukcesme aus Heppenheim.",
     llms: { name: "Häufige Fragen", text: `${ALLE_FRAGEN.length} Fragen und Antworten zu Kosten, Recht, Ablauf und Qualifikation.` },
     seitentyp: "FAQPage",
-    inhalt: `${seitenkopf(s, { kette, eyebrow: "Fragen und Antworten", h1: "Häufige Fragen zum <em>Kfz-Gutachten</em>",
+    inhalt: `${seitenkopf(s, { kette, eyebrow: "Fragen und Antworten", grund: "toyota-corolla-heck-links", h1: "Häufige Fragen zum <em>Kfz-Gutachten</em>",
       lead: "Die Fragen, die mir am Telefon am häufigsten gestellt werden. Jede Antwort beginnt mit dem Wichtigsten.",
       kurzText: "Nach einem unverschuldeten Unfall wählen Sie den Gutachter selbst, und die Versicherung des Unfallgegners zahlt ihn. Bei Kasko, Wertgutachten und Prüfungen zahlt meist der Auftraggeber." })}
 ${GRUPPEN.map((g) => abschnitt({ nr: `${++n}.0`, rand: g.titel, notiz: n === 1 ? "Allgemeine Hinweise, keine Rechtsberatung." : "", inhalt: `<h2>${g.titel}</h2>\n${fragenListe(g.fragen)}` })).join("\n")}
@@ -231,17 +229,17 @@ function referenzen(s) {
     beschreibung: "Sieben Fälle aus echten Gutachten: Streifschaden, gebrochene Lenkachse, Delle im Dellensegel. Mit Fotos, Maßstab und Erklärung, dazu Kundenstimmen.",
     llms: { name: "Referenzen", text: "Sieben dokumentierte Fälle mit Fotos und Erklärung, dazu sechs Google-Bewertungen im Wortlaut." },
     seitentyp: "CollectionPage",
-    inhalt: `${seitenkopf(s, { kette, eyebrow: "Anlagen 1 bis 7", h1: "Aufnahmen aus meinen <em>Gutachten</em>",
+    inhalt: `${seitenkopf(s, { kette, eyebrow: "Anlagen 1 bis 7", grund: "bmw-x1-streifschaden", h1: "Aufnahmen aus meinen <em>Gutachten</em>",
       lead: "Alle Bilder stammen aus abgeschlossenen Aufträgen. Kennzeichen sind unkenntlich gemacht, Namen und Anschriften der Auftraggeber nenne ich nicht.",
       kurzText: "Ein Gutachten ist nur so gut wie seine Dokumentation. Diese sieben Fälle zeigen, worauf ich achte: Maßstab im Bild, Detailaufnahmen, verdeckte Schäden." })}
-${abschnitt({ nr: "1.0", rand: "Fälle", notiz: "Klicken Sie ein Bild an, um es groß zu sehen.", klasse: "abschnitt--faelle", inhalt: `<h2 class="nur-leser">Sieben Fälle</h2>
+${abschnitt({ nr: "1.0", rand: "Fälle", notiz: "Klicken Sie ein Bild an, um es groß zu sehen.", frei: true, inhalt: `<h2 class="nur-leser">Sieben Fälle</h2>
 <div class="faelle">
-${ANLAGEN.map((a) => figurAnlage(s, a.bild, { mitText: true, sizes: "(min-width: 1000px) 38vw, 100vw" })).join("\n")}
+${ANLAGEN.map((a) => figurAnlage(s, a.bild, { mitText: true, klasse: "karte", id: a.bild, sizes: "(min-width: 1000px) 44vw, 100vw" })).join("\n")}
 </div>` })}
 ${abschnitt({ nr: "2.0", rand: "Warum", inhalt: `<h2>Warum so viele Bilder?</h2>
 <p>Eine Versicherung, die kürzen will, sucht die Lücke in der Dokumentation. Was nicht fotografiert ist, hat es im Streitfall nicht gegeben. Deshalb lieber dreißig Aufnahmen zu viel als eine zu wenig.</p>
 <p>Der Maßstab im Bild ist kein Schmuck. Er hält die Höhe über der Fahrbahn fest und ist oft das Einzige, womit sich eine falsche Schadendarstellung der Gegenseite widerlegen lässt. Der Datumsstempel der Kamera belegt, wann das Bild entstanden ist.</p>` })}
-${abschnitt({ nr: "3.0", rand: "Stimmen", notiz: "Wörtlich aus dem Google-Profil, Namen gekürzt.", inhalt: `<h2>Was Kunden schreiben</h2>\n${stimmen(STIMMEN.length)}` })}
+${abschnitt({ nr: "3.0", rand: "Stimmen", notiz: "Wörtlich aus dem Google-Profil, Namen gekürzt.", frei: true, inhalt: `<h2>Was Kunden schreiben</h2>\n${stimmen(STIMMEN.length)}` })}
 ${schluss(s)}`,
     schema: [{ "@type": "ImageGallery", name: "Aufnahmen aus Kfz-Gutachten", image: ANLAGEN.map((a) => ({ "@type": "ImageObject", contentUrl: `${DOMAIN}bilder/${a.bild}-1600.webp`.replace("mercedes-e-klasse-front-massstab-1600", "mercedes-e-klasse-front-massstab-1340"), caption: `${a.wagen}: ${a.titel} (${a.monat})` })) }],
   };
@@ -258,29 +256,27 @@ function ueberMich(s) {
   ];
   return {
     pfad: "ueber-mich/", kette,
-    titel: "Nurettin Sogukcesme – Ingenieur und Kfz-Sachverständiger",
+    titel: "Kfz-Sachverständiger Heppenheim – Nurettin Sogukcesme",
     beschreibung: "Nutzfahrzeug-Mechatroniker, Ingenieur für Maschinenbau, Qualitätsingenieur: Nurettin Sogukcesme ist freier Kfz-Sachverständiger in Heppenheim.",
     llms: { name: "Über mich", text: "Werdegang und Qualifikationen von Nurettin Sogukcesme." },
     seitentyp: "ProfilePage",
-    inhalt: `${seitenkopf(s, { kette, eyebrow: "Über mich", h1: "Nurettin Sogukcesme, <em>Kfz-Sachverständiger</em>",
+    inhalt: `${seitenkopf(s, { kette, eyebrow: "Über mich", grund: "mercedes-e-klasse-front-massstab", h1: "Nurettin Sogukcesme, <em>Kfz-Sachverständiger</em>",
       lead: "Ich bin Ingenieur für Maschinenbau und habe als Mechatroniker angefangen. Viele Kunden nennen mich einfach Nuri.",
       kurzText: "Gelernter Nutzfahrzeug-Mechatroniker, Ingenieur für Maschinenbau (B. Eng.), früher Qualitätsingenieur bei einem Premium-Automobilhersteller. Heute freier Kfz-Sachverständiger in Heppenheim, nie im Auftrag von Versicherungen." })}
-${abschnitt({ nr: "1.0", rand: "Werdegang", notiz: "Vom Blaumann zum Ingenieur.", klasse: "abschnitt--person", inhalt: `<div class="person">
-  <div class="person__text">
+${abschnitt({ nr: "1.0", rand: "Werdegang", notiz: "Vom Blaumann zum Ingenieur.", frei: true, inhalt: `<div class="person">
+  <div class="karte person__text">
     <h2>Mein Weg</h2>
     <ol class="werdegang">
 ${weg.map(([k, t, x]) => `      <li><span>${k}</span><h3>${t}</h3><p>${x}</p></li>`).join("\n")}
     </ol>
   </div>
-  <div class="person__bild">
-    ${ansprechpartner(s)}
-  </div>
+  ${ansprechpartner(s)}
 </div>` })}
 ${abschnitt({ nr: "2.0", rand: "Haltung", inhalt: `<h2>Warum ich unabhängig arbeite</h2>
 <p>Ich arbeite für Fahrzeughalter, für Anwälte und für Gerichte. Niemals im Auftrag einer Versicherung. So kann ich in jedes Gutachten schreiben, was der Schaden ist, und nicht, was jemand zahlen möchte.</p>
 <p>Bei mir gibt es kein Callcenter. Wenn Sie anrufen, sprechen Sie mit mir. Ich erkläre Ihnen, was ich sehe, und warum es im Gutachten so steht.</p>` })}
-${abschnitt({ nr: "3.0", rand: "Nachweise", klasse: "abschnitt--knapp", inhalt: `<h2>Qualifikationen</h2>
-<dl class="nachweise nachweise--breit">
+${abschnitt({ nr: "3.0", rand: "Nachweise", inhalt: `<h2>Qualifikationen</h2>
+<dl class="nachweise">
   <div><dt>Abschluss</dt><dd>Bachelor of Engineering Maschinenbau</dd></div>
   <div><dt>Ausbildung</dt><dd>Nutzfahrzeug-Mechatroniker</dd></div>
   <div><dt>Qualitätswesen</dt><dd>Prozessauditor VDA 6.3</dd></div>
@@ -288,7 +284,7 @@ ${abschnitt({ nr: "3.0", rand: "Nachweise", klasse: "abschnitt--knapp", inhalt: 
   <div><dt>Hochvolt</dt><dd>Elektrofachkraft für HV-Komponenten</dd></div>
   <div class="nachweise__zahl"><dt>Branchenerfahrung</dt><dd>15+ Jahre</dd></div>
 </dl>` })}
-${abschnitt({ nr: "4.0", rand: "Stimmen", inhalt: `<h2>Was Kunden über mich schreiben</h2>\n${stimmen(3, 3)}` })}
+${abschnitt({ nr: "4.0", rand: "Stimmen", frei: true, inhalt: `${stimmen(3, 3, "Was Kunden über mich schreiben")}` })}
 ${schluss(s)}`,
   };
 }
@@ -302,24 +298,22 @@ function kontakt(s) {
     beschreibung: "Kfz-Gutachter in Heppenheim erreichen: Telefon und WhatsApp 0176 37998836, Mo–Fr 8–18 Uhr, Mannheimer Straße 1. Die Erstanfrage ist kostenlos.",
     llms: { name: "Kontakt", text: "Telefon, WhatsApp, E-Mail, Adresse, Zeiten und Anfrageformular." },
     seitentyp: "ContactPage",
-    inhalt: `${seitenkopf(s, { kette, eyebrow: "Kontakt", h1: "Kontakt zum <em>Ingenieurbüro Kaltbrunn</em>",
+    inhalt: `${seitenkopf(s, { kette, eyebrow: "Kontakt", grund: "audi-a6-heck-rechts", h1: "Kontakt zum <em>Ingenieurbüro Kaltbrunn</em>",
       lead: "Am schnellsten geht es per Telefon oder WhatsApp. Sie sprechen direkt mit mir.",
       kurzText: `Telefon und WhatsApp: ${BETRIEB.telefon}, ${BETRIEB.zeitenLang}. Büro: ${BETRIEB.strasse}, ${BETRIEB.plz} ${BETRIEB.ort}. Die Erstanfrage ist kostenlos.` })}
-${abschnitt({ nr: "1.0", rand: "Anfrage", notiz: "Erstkontakt innerhalb von 24 Stunden.", klasse: "abschnitt--kontakt", inhalt: `<h2>Anfrage schreiben</h2>
+${abschnitt({ nr: "1.0", rand: "Anfrage", notiz: "Erstkontakt innerhalb von 24 Stunden.", frei: true, inhalt: `<h2>Anfrage schreiben</h2>
 <div class="kontakt">
   ${formular(s)}
-  ${kontaktDaten(s)}
+  <div class="kontakt__neben">${kontaktDaten(s)}</div>
 </div>` })}
-${abschnitt({ nr: "2.0", rand: "Lage", klasse: "abschnitt--gebiet", inhalt: `<div class="gebiet">
+${abschnitt({ nr: "2.0", rand: "Lage", frei: true, inhalt: `<div class="gebiet nacht nacht--karte">
   <div>
     <h2>Wo Sie mich finden</h2>
     <p>${BETRIEB.name}, ${BETRIEB.strasse}, ${BETRIEB.plz} ${BETRIEB.ort}. Ich bin ${BETRIEB.region} tätig, zum Beispiel in ${ORTSLISTE}.</p>
     <p>Eine Karte bette ich bewusst nicht ein, damit beim Aufruf dieser Seite keine Daten an Dritte gehen. Für die Route: <a class="link" href="${BETRIEB.route}" rel="noopener">in Google Maps öffnen ${PFEIL}</a></p>
   </div>
   ${lageskizze()}
-</div>` })}
-${abschnitt({ nr: "3.0", rand: "Mitbringen", klasse: "abschnitt--knapp", inhalt: `<h2>Was Sie bereithalten sollten</h2>
-<p>Fahrzeugschein, die Daten des Unfallgegners und, falls vorhanden, die Schadennummer der Versicherung und Ihre Fotos vom Unfallort. Mehr dazu unter <a class="link" href="${s.u("nach-dem-unfall/")}">Nach dem Unfall: was tun?</a></p>` })}`,
+</div>` })}`,
   };
 }
 
@@ -371,6 +365,7 @@ function datenschutz(s) {
   <p>Zum Schutz vor Missbrauch speichern wir kurzzeitig einen nicht umkehrbaren Hashwert Ihrer IP-Adresse, um zu viele Anfragen in kurzer Zeit zu begrenzen. Er wird nach spätestens einer Stunde gelöscht (Art. 6 Abs. 1 lit. f DSGVO).</p>
   <p>Rufen Sie uns an oder schreiben Sie eine E-Mail, verarbeiten wir Ihre Angaben ebenfalls nur zur Bearbeitung Ihres Anliegens. Wir löschen sie, sobald sie nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
   <h2>5. WhatsApp und Links zu Google</h2>
+  <p>Text im Feld „Was ist passiert?“ bleibt in Ihrem Browser, bis Sie ihn abschicken. Mit „Per WhatsApp schicken“ wird er an WhatsApp übergeben, mit „Ins Formular übernehmen“ nur in das Anfrageformular dieser Seite kopiert.</p>
   <p>Die Knöpfe „WhatsApp schreiben“, „Alle Bewertungen auf Google ansehen“ und „Route planen“ sind einfache Links. Erst wenn Sie darauf tippen, öffnet sich der jeweilige Dienst. Dann gelten die Datenschutzbestimmungen der WhatsApp Ireland Ltd. bzw. der Google Ireland Ltd.</p>
   <h2>6. Ihre Rechte</h2>
   <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch (Art. 15–21 DSGVO). Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit in Wiesbaden.</p>

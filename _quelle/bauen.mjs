@@ -1,4 +1,4 @@
-// Baut die Website des Ingenieurbüros Kaltbrunn (Kfz-Gutachter, Heppenheim). Konzept A „Das Gutachten“.
+// Baut die Website des Ingenieurbüros Kaltbrunn (Kfz-Gutachter, Heppenheim). Konzept C „Prüfstand“.
 //
 //   node _quelle/bauen.mjs
 //
@@ -11,7 +11,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { alleSeiten } from "./seiten.mjs";
-import { DOMAIN, BETRIEB, STAND, LEISTUNGEN, esc, HOERER, WHATSAPP } from "./helfer.mjs";
+import { DOMAIN, BETRIEB, STAND, LEISTUNGEN, ANLAGEN, esc, knopf, HOERER, WHATSAPP } from "./helfer.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -77,9 +77,9 @@ function kopf(s, seite) {
   const punkte = MENUE.map(([ziel, name]) => `<li><a href="${u(ziel)}"${aktiv(ziel)}>${name}</a></li>`).join("");
   return `<header class="kopf">
   <div class="rahmen kopf__innen">
-    <a class="kopf__logo" href="${u()}"><img src="${u("bilder/logo-dunkel.svg")}" width="360" height="123" alt="Ingenieurbüro Kaltbrunn – zur Startseite"></a>
+    <a class="kopf__logo" href="${u()}"><img src="${u("bilder/logo-hell.svg")}" width="360" height="123" alt="Ingenieurbüro Kaltbrunn – zur Startseite"></a>
     <nav class="nav" aria-label="Hauptmenü"><ul>${punkte}</ul></nav>
-    <a class="knopf knopf--klein kopf__tel" href="${BETRIEB.telefonLink}">${HOERER}<span>${BETRIEB.telefon}</span></a>
+    ${knopf({ href: BETRIEB.telefonLink, ico: HOERER, art: "knopf--klein kopf__tel", text: BETRIEB.telefon })}
     <button class="kopf__menue" type="button" aria-expanded="false" aria-controls="menue-mobil">Menü<i></i></button>
   </div>
   <nav class="menue-mobil" id="menue-mobil" aria-label="Menü" hidden>
@@ -91,7 +91,7 @@ function kopf(s, seite) {
 
 function fuss(s) {
   const { u } = s;
-  return `<footer class="fuss">
+  return `<footer class="fuss nacht">
   <div class="rahmen fuss__innen">
     <div class="fuss__block fuss__marke">
       <img src="${u("bilder/logo-dunkel.svg")}" width="360" height="123" alt="Ingenieurbüro Kaltbrunn" loading="lazy">
@@ -114,7 +114,7 @@ function fuss(s) {
     <span>© <span data-jahr>2026</span> ${BETRIEB.name}</span>
     <a href="${u("impressum/")}">Impressum</a>
     <a href="${u("datenschutz/")}">Datenschutz</a>
-    <span class="fuss__von">Webseite von <a href="https://sidetwo.de">sideTwo</a></span>
+    <span class="fuss__von">Webseite von <a class="st-vermerk" href="https://sidetwo.de"><img class="st-logo" src="${u("bilder/sidetwo-s2.webp")}" alt="" width="72" height="72" loading="lazy"><span class="st-marke">side<b>Two</b></span></a></span>
   </div>
 </footer>
 <div class="anrufleiste">
@@ -151,6 +151,8 @@ function basisGraph() {
         { "@type": "Place", name: "Metropolregion Rhein-Neckar" },
         { "@type": "Place", name: "Rhein-Main-Gebiet" },
       ],
+      sameAs: [BETRIEB.google],
+      hasMap: BETRIEB.route,
       founder: { "@id": PERSON },
       employee: { "@id": PERSON },
       knowsAbout: ["Kfz-Gutachten", "Unfallgutachten", "Haftpflichtschaden", "Kaskoschaden", "Wertminderung", "Wiederbeschaffungswert", "Wertgutachten", "Gegengutachten", "Nutzfahrzeuge", "Wohnmobile", "Karosserievermessung", "Hochvolt-Fahrzeuge"],
@@ -196,6 +198,7 @@ function schema(seite) {
     dateModified: STAND.iso,
   };
   if (seite.pfad !== "") webseite.author = { "@id": PERSON };
+  if (seite.zitate) webseite.citation = seite.zitate.map((q) => ({ "@type": "CreativeWork", name: q.name, url: q.url }));
   if (seite.faqKnoten) Object.assign(webseite, seite.faqKnoten);
   if (seite.kette) {
     webseite.breadcrumb = { "@id": url + "#pfad" };
@@ -235,10 +238,9 @@ ${basis}<title>${esc(seite.titel)}</title>
 <meta property="og:image" content="${DOMAIN}bilder/teilen.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="theme-color" content="#121519">
+<meta name="theme-color" content="#e6e9ed">
 <link rel="icon" href="${s.u("favicon.svg")}" type="image/svg+xml">
-<link rel="preload" href="${s.u("schrift/atkinson-400.woff2")}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${s.u("schrift/saira-700.woff2")}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${s.u("schrift/host-grotesk.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${s.u("assets/stil.css")}?v=${V_CSS}">
 <script src="${s.u("assets/seite.js")}?v=${V_JS}" defer></script>
 ${seite.robots ? "" : schema(seite)}
@@ -258,7 +260,7 @@ ${fuss(s)}
 /* ---------- Bauen und prüfen ---------- */
 const seiten = alleSeiten(kontext);
 const fehler = [];
-const karte = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
+const karte = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'];
 const geschrieben = [];
 
 for (const seite of seiten) {
@@ -269,7 +271,11 @@ for (const seite of seiten) {
   fs.mkdirSync(path.dirname(ziel), { recursive: true });
   fs.writeFileSync(ziel, inhalt);
   geschrieben.push({ datei, inhalt, seite });
-  if (!seite.robots) karte.push(`  <url><loc>${DOMAIN}${seite.pfad}</loc><lastmod>${STAND.iso}</lastmod></url>`);
+  if (!seite.robots) {
+    // Fallfotos in der Bilder-Sitemap: gehören zur Referenzseite
+    const fotos = seite.pfad === "referenzen/" ? ANLAGEN.map((a) => `<image:image><image:loc>${DOMAIN}${s.gross(a.bild).replace("../", "")}</image:loc></image:image>`).join("") : "";
+    karte.push(`  <url><loc>${DOMAIN}${seite.pfad}</loc><lastmod>${STAND.iso}</lastmod>${fotos}</url>`);
+  }
 
   if (seite.titel.length > 60) fehler.push(`${datei}: Title ${seite.titel.length} Zeichen`);
   if (!seite.robots && (seite.beschreibung.length > 155 || seite.beschreibung.length < 70)) fehler.push(`${datei}: Description ${seite.beschreibung.length} Zeichen`);
