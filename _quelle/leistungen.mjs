@@ -200,7 +200,7 @@ ${tabelle({ kopf: ["Fahrzeug", "Typische Anlässe"], zeilen: [
       kurz: "Die Karosserievermessung zeigt, ob ein Fahrzeug nach einem Unfall oder einer Reparatur wieder maßhaltig ist und ob es verdeckte Vorschäden hat. Bei unklaren Fehlerbildern gehe ich der Ursache technisch auf den Grund und leite die Bewertung nachvollziehbar her.",
       bild: "bmw-x1-streifschaden",
       abschnitte: [
-        { rand: "Vermessung", notiz: "Millimeter entscheiden über Fahrverhalten und Reifenverschleiß.", inhalt: `<h2>Karosserievermessung</h2>
+        { rand: "Vermessung", notiz: "Millimeter entscheiden über Fahrverhalten und Reifenverschleiß.", inhalt: `<h2>Karosserie&shy;vermessung</h2>
 ${tabelle({ kopf: ["Wofür", "Was die Vermessung zeigt"], zeilen: [
   ["Unfallschaden nachweisen", "Ob sich die Karosserie verzogen hat, auch wenn außen nur Blech eingedrückt ist."],
   ["Vorschäden finden", "Ob ein Fahrzeug früher schon einen Unfall hatte, etwa vor einem Kauf."],

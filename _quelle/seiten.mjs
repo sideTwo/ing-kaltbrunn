@@ -47,7 +47,7 @@ function startseite(s) {
     llms: { name: "Startseite", text: "Überblick: Leistungen, wer das Gutachten zahlt, Aufnahmen aus Gutachten, Ihr Recht nach dem Unfall, Ablauf, Gebiet, Kontakt." },
     klasse: "start",
     inhalt: `<section class="start-kopf rahmen">
-  <h1>Kfz<span class="bs">-</span>Gutachter <em>in Heppenheim</em></h1>
+  <h1>Kfz-Gutachter <em>in Heppenheim</em></h1>
   <p class="lead">War der Unfall nicht Ihre Schuld, zahlt die Versicherung des Unfallgegners das Gutachten. Den Kfz-Sachverständigen wählen Sie selbst. Ich bin Ingenieur und arbeite nie im Auftrag einer Versicherung.</p>
   ${knoepfe("#kontakt")}
 </section>

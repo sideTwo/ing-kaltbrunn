@@ -12,7 +12,7 @@ export const massstab = (klasse = "") => `<div class="rahmen"><div class="messka
 const nummer = (nr) => String(parseInt(nr, 10)).padStart(2, "0");
 export const marke = (nr, titel, notiz = "") => `<div class="marke"><p class="marke__titel"><span>${nummer(nr)}</span>${titel}</p>${notiz ? `<p class="marke__notiz">${notiz}</p>` : ""}</div>`;
 
-export const titelStrich = (h1) => h1.replace(/Kfz-/g, 'Kfz<span class="bs">-</span>');
+export const titelStrich = (h1) => h1.replace(/Kfz-/g, 'Kfz-');
 export const eyebrow = (text) => `<p class="eyebrow">${text}</p>`;
 
 // Abschnitt als breite Karte: links Marke, Überschrift und Beiwerk (beiseite), rechts der Inhalt. Jede dritte Karte ist dunkel.

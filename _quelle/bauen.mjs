@@ -240,6 +240,7 @@ ${basis}<title>${esc(seite.titel)}</title>
 <meta property="og:image:height" content="630">
 <meta name="theme-color" content="#e6e9ed">
 <link rel="icon" href="${s.u("favicon.svg")}" type="image/svg+xml">
+<link rel="preload" href="${s.u("schrift/sofia-sans-semi-condensed.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${s.u("schrift/host-grotesk.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${s.u("assets/stil.css")}?v=${V_CSS}">
 <script src="${s.u("assets/seite.js")}?v=${V_JS}" defer></script>

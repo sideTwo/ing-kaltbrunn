@@ -1,8 +1,8 @@
 # ing-kaltbrunn.de – Relaunch 2026
 
 Webseite für das Ingenieurbüro Kaltbrunn (Kfz-Sachverständiger Nurettin Sogukcesme, Heppenheim).
-Konzept C „Prüfstand“ (seit 2026-12-23): räumliche Prüf-Oberfläche mit erhabenen Karten, dunklen Navy-Ebenen, Pillen und dünner großer Schrift
-(Host Grotesk). Genau ein Akzent: Kaltbrunn-Blau #003DA5 aus dem Logo. Stilvorlage war ein Dribbble-Shot (InspectAI von RonDesignLab),
+Konzept C „Prüfstand“ (seit 2026-12-23): räumliche Prüf-Oberfläche mit erhabenen Karten, dunklen Navy-Ebenen, Pillen und kräftigen, schmalen Titeln
+(Sofia Sans Semi Condensed). Genau ein Akzent: Kaltbrunn-Blau #003DA5 aus dem Logo. Stilvorlage war ein Dribbble-Shot (InspectAI von RonDesignLab),
 übernommen ist nur das Prinzip.
 
 - **Prüfstand** (Startseite, `pruefstand()` in `_quelle/bausteine.mjs`): fünf echte Fälle als Reiter, Messpunkte und Fadenkreuz auf dem Foto,
@@ -10,6 +10,7 @@ Konzept C „Prüfstand“ (seit 2026-12-23): räumliche Prüf-Oberfläche mit e
 - **Ebenen**: Grund, Wanne (`.stimmen`), Karte (`.karte`), dunkle Bühne (`.nacht` stellt nur die Farbvariablen um). `data-neigen` = Karte neigt sich zur Maus.
 - **Seitenkopf**: `grund` = Foto als dunkles Band, `bild` = Anlage als Karte. Jede dritte Inhaltskarte ist automatisch dunkel (`abschnitt()`).
 - **Messzeichnungen** (`_quelle/zeichnungen.mjs`) für Leistungen ohne eigenes Foto. Sobald echte Fotos da sind, in `LEISTUNGSFOTO` eintragen.
+- **Schriften**: Titel in Sofia Sans Semi Condensed (`--titel`, von Bilal gewählt), Fließtext und Buttons in Host Grotesk (`--schrift`). Beide lokal in `schrift/`.
 - **Anruf-Button nur einmal**: oben in der Kopfzeile, am Handy in der Leiste unten. Im Inhalt stehen WhatsApp und Anfrage, die Nummer höchstens als Text.
 - **Knöpfe**: immer über `knopf({ text, href, ico, art, attr })` in `_quelle/helfer.mjs`. Farben je Art als Variablen `--k-…` in `stil.css`, `--an` = 0 Ruhe / 1 gefüllt.
 - **Wer zahlt?**: Ring und Balken zeigen den Anteil der Gegenseite. Die Rechtslage dazu steht in `QUELLEN` (`helfer.mjs`) und auf `/ablauf-und-kosten/`.
